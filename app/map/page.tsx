@@ -758,17 +758,6 @@ export default function MapPage() {
   const markerListenersRef =
     useRef<NaverEventListener[]>([]);
 
-  /*
-   * 음식점 카드 DOM 저장
-   */
-  const restaurantCardRefs =
-    useRef<
-      Record<
-        string,
-        HTMLElement | null
-      >
-    >({});
-
   const clientId =
     process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID;
 
@@ -1861,31 +1850,8 @@ export default function MapPage() {
             marker,
             "click",
             () => {
-              /*
-               * 선택
-               */
               setSelectedRestaurantId(
                 restaurant.id
-              );
-
-              /*
-               * 해당 카드로 스크롤
-               */
-              setTimeout(
-                () => {
-                  restaurantCardRefs.current[
-                    restaurant.id
-                  ]?.scrollIntoView(
-                    {
-                      behavior:
-                        "smooth",
-
-                      block:
-                        "center",
-                    }
-                  );
-                },
-                50
               );
             }
           );
@@ -4040,10 +4006,21 @@ export default function MapPage() {
 
                     </div>
 
-                    <div className="shrink-0 rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white">
-                      {getRestaurantScore(
-                        selectedRestaurant
-                      )}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white">
+                        {getRestaurantScore(
+                          selectedRestaurant
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label="음식점 상세 닫기"
+                        onClick={() => setSelectedRestaurantId(null)}
+                        className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-xl leading-none text-gray-700 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-orange-500"
+                      >
+                        <span aria-hidden="true">×</span>
+                      </button>
                     </div>
 
                   </div>
@@ -4554,14 +4531,6 @@ export default function MapPage() {
                       )}
 
                     <article
-                      ref={(
-                        element
-                      ) => {
-                        restaurantCardRefs.current[
-                          restaurant.id
-                        ] =
-                          element;
-                      }}
                       onClick={() =>
                         selectRestaurant(
                           restaurant
